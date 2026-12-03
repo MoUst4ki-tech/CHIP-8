@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-and-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies (SDL2 & Criterion)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev libcriterion-dev
+
+      - name: Build project
+        run: make re
+
+      - name: Run unit & CLI tests
+        run: make tests_run
