@@ -1,6 +1,6 @@
 #include "chip8.h"
 
-static const uint8_t fontset[80] = {
+static const uint8_t fontset[CHIP8_FONTSET_SIZE] = {
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
     0x20, 0x60, 0x20, 0x20, 0x70, // 1
     0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
@@ -21,14 +21,19 @@ static const uint8_t fontset[80] = {
 
 void chip8_init(Chip8 *chip8)
 {
+    if (chip8 == NULL)
+        return;
     memset(chip8, 0, sizeof(Chip8));
-    chip8->pc = 0x200;
+    chip8->pc = CHIP8_ROM_START_ADDR;
     chip8->waiting_key = -1;
-    memcpy(&chip8->memory[0x050], fontset, sizeof(fontset));
+    memcpy(&chip8->memory[CHIP8_FONTSET_ADDR], fontset, sizeof(fontset));
 }
 
 bool chip8_load_rom(Chip8 *chip8, const char *filename)
 {
+    if (chip8 == NULL || filename == NULL)
+        return false;
+
     FILE *f = fopen(filename, "rb");
     if (f == NULL)
         return false;
@@ -37,18 +42,24 @@ bool chip8_load_rom(Chip8 *chip8, const char *filename)
     long size = ftell(f);
     rewind(f);
 
-    if (size < 0 || size > (4096 - 0x200)) {
+    if (size <= 0 || size > (CHIP8_MEMORY_SIZE - CHIP8_ROM_START_ADDR)) {
         fclose(f);
         return false;
     }
 
-    fread(&chip8->memory[0x200], 1, size, f);
+    if (fread(&chip8->memory[CHIP8_ROM_START_ADDR], 1, (size_t)size, f) != (size_t)size) {
+        fclose(f);
+        return false;
+    }
     fclose(f);
     return true;
 }
 
 void chip8_cycle(Chip8 *chip8)
 {
+    if (chip8 == NULL || chip8->pc + 1 >= CHIP8_MEMORY_SIZE)
+        return;
+
     uint16_t opcode = (chip8->memory[chip8->pc] << 8) | chip8->memory[chip8->pc + 1];
     chip8->pc += 2;
 
@@ -65,8 +76,10 @@ void chip8_cycle(Chip8 *chip8)
                     memset(chip8->display, 0, sizeof(chip8->display));
                     break;
                 case 0x00EE:
-                    chip8->sp--;
-                    chip8->pc = chip8->stack[chip8->sp];
+                    if (chip8->sp > 0) {
+                        chip8->sp--;
+                        chip8->pc = chip8->stack[chip8->sp];
+                    }
                     break;
                 default:
                     printf("Opcode 0x0000 inconnu : 0x%04X\n", opcode);
@@ -90,23 +103,23 @@ void chip8_cycle(Chip8 *chip8)
             chip8->I = NNN;
             break;
         case 0xD000: {
-            uint8_t x = chip8->V[X] % 64;
-            uint8_t y = chip8->V[Y] % 32;
+            uint8_t x = chip8->V[X] % CHIP8_DISPLAY_WIDTH;
+            uint8_t y = chip8->V[Y] % CHIP8_DISPLAY_HEIGHT;
             chip8->V[0xF] = 0;
 
             for (uint8_t row = 0; row < N; row++) {
                 uint8_t sprite_byte = chip8->memory[chip8->I + row];
                 uint8_t py = y + row;
-                if (py >= 32)
+                if (py >= CHIP8_DISPLAY_HEIGHT)
                     break;
 
                 for (uint8_t col = 0; col < 8; col++) {
                     uint8_t px = x + col;
-                    if (px >= 64)
+                    if (px >= CHIP8_DISPLAY_WIDTH)
                         break;
 
                     if (sprite_byte & (0x80 >> col)) {
-                        uint16_t idx = py * 64 + px;
+                        uint16_t idx = py * CHIP8_DISPLAY_WIDTH + px;
                         if (chip8->display[idx] == 1)
                             chip8->V[0xF] = 1;
                         chip8->display[idx] ^= 1;
@@ -117,9 +130,11 @@ void chip8_cycle(Chip8 *chip8)
             break;
         }
         case 0x2000:
-            chip8->stack[chip8->sp] = chip8->pc;
-            chip8->sp++;
-            chip8->pc = NNN;
+            if (chip8->sp < CHIP8_STACK_SIZE) {
+                chip8->stack[chip8->sp] = chip8->pc;
+                chip8->sp++;
+                chip8->pc = NNN;
+            }
             break;
         case 0x3000:
             if (chip8->V[X] == NN)
@@ -215,7 +230,7 @@ void chip8_cycle(Chip8 *chip8)
                 case 0x29:
                     int CHAR;
                     CHAR = chip8->V[X] & 0x0F;
-                    CHAR = CHAR * 5 + 0x050;
+                    CHAR = CHAR * 5 + CHIP8_FONTSET_ADDR;
                     chip8->I = CHAR;
                     break;
                 case 0x33:

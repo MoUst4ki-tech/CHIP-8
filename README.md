@@ -28,6 +28,7 @@ Commandes `Makefile` disponibles :
 - `make` : compile l'émulateur (`./chip8`)
 - `make clean` : supprime les fichiers `.o`
 - `make fclean` : supprime les `.o` et l'exécutable
+- `make tests run` : lance des tests unitaires sur le projet
 - `make re` : recompile entièrement le projet
 
 ---

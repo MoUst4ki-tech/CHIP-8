@@ -6,10 +6,8 @@ static void audio_callback(void *userdata, Uint8 *stream, int len)
     int16_t *samples = (int16_t *)stream;
     int sample_count = len / (int)sizeof(int16_t);
     static uint32_t sample_index = 0;
-    const int sample_rate = 44100;
-    const int tone_hz = 440;
-    const int half_period = sample_rate / (tone_hz * 2);
-    const int16_t amplitude = 3000;
+    const int half_period = CHIP8_AUDIO_FREQ / (CHIP8_AUDIO_TONE_HZ * 2);
+    const int16_t amplitude = CHIP8_AUDIO_AMPLITUDE;
 
     if (SDL_AtomicGet(sound_active) == 0) {
         memset(stream, 0, len);
@@ -49,7 +47,7 @@ static int map_key(SDL_Scancode scancode)
 int main(int argc, char **argv)
 {
     srand(time(NULL));
-    if (argc < 2) {
+    if (argc != 2) {
         fprintf(stderr, "Usage: %s <rom.ch8>\n", argv[0]);
         return EXIT_VALUE;
     }
@@ -67,7 +65,7 @@ int main(int argc, char **argv)
     SDL_Window *window = SDL_CreateWindow(
         "CHIP-8",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        640, 320, 0
+        CHIP8_WINDOW_WIDTH, CHIP8_WINDOW_HEIGHT, 0
     );
     SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
@@ -75,10 +73,10 @@ int main(int argc, char **argv)
     SDL_AtomicSet(&sound_active, 0);
 
     SDL_AudioSpec want = {
-        .freq = 44100,
+        .freq = CHIP8_AUDIO_FREQ,
         .format = AUDIO_S16SYS,
         .channels = 1,
-        .samples = 512,
+        .samples = CHIP8_AUDIO_SAMPLES,
         .callback = audio_callback,
         .userdata = &sound_active
     };
@@ -107,7 +105,7 @@ int main(int argc, char **argv)
             }
         }
 
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < CHIP8_CYCLES_PER_FRAME; i++) {
             chip8_cycle(&chip8);
             if (chip8.draw_flag) {
                 chip8.draw_flag = false;
@@ -125,17 +123,22 @@ int main(int argc, char **argv)
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-        for (int y = 0; y < 32; y++) {
-            for (int x = 0; x < 64; x++) {
-                if (chip8.display[y * 64 + x]) {
-                    SDL_Rect pixel = { x * 10, y * 10, 10, 10 };
+        for (int y = 0; y < CHIP8_DISPLAY_HEIGHT; y++) {
+            for (int x = 0; x < CHIP8_DISPLAY_WIDTH; x++) {
+                if (chip8.display[y * CHIP8_DISPLAY_WIDTH + x]) {
+                    SDL_Rect pixel = {
+                        x * CHIP8_DISPLAY_SCALE,
+                        y * CHIP8_DISPLAY_SCALE,
+                        CHIP8_DISPLAY_SCALE,
+                        CHIP8_DISPLAY_SCALE
+                    };
                     SDL_RenderFillRect(renderer, &pixel);
                 }
             }
         }
 
         SDL_RenderPresent(renderer);
-        SDL_Delay(16);
+        SDL_Delay(CHIP8_FRAME_DELAY_MS);
     }
 
     if (audio_dev != 0)
