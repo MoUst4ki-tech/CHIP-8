@@ -1,0 +1,9 @@
+# Build artifacts
+*.o
+/chip8
+
+# Editor / OS files
+*.swp
+*~
+.DS_Store
+.vscode/
