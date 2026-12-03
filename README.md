@@ -40,7 +40,7 @@ Lance une ROM CHIP-8 (`.ch8`) en passant son chemin en argument :
 ./chip8 roms/jeu/Tetris.ch8
 ```
 
-Exemples avec les ROMs de test incluses :
+Exemples avec les ROMs de test incluses (provenant de [Timendus/chip8-test-suite](https://github.com/Timendus/chip8-test-suite/releases)) :
 ```bash
 ./chip8 roms/test/3-corax+.ch8
 ./chip8 roms/test/5-quirks.ch8
