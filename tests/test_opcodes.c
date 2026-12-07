@@ -268,6 +268,16 @@ Test(opcodes, op_DXYN_draw_collision_wrap_and_clipping)
     c.V[1] = 33; // 33 % 32 == 1
     run_opcode(&c, 0xD011);
     cr_assert_eq(c.display[1 * CHIP8_DISPLAY_WIDTH + 2], 1);
+
+    // Vertical clipping at bottom edge (y = 31, N = 2 -> second row must clip, no wrap to y = 0)
+    memset(c.display, 0, sizeof(c.display));
+    c.memory[0x300] = 0x80;
+    c.memory[0x301] = 0x80;
+    c.V[0] = 0;
+    c.V[1] = 31;
+    run_opcode(&c, 0xD012);
+    cr_assert_eq(c.display[31 * CHIP8_DISPLAY_WIDTH + 0], 1);
+    cr_assert_eq(c.display[0 * CHIP8_DISPLAY_WIDTH + 0], 0);
 }
 
 Test(opcodes, op_EX9E_and_EXA1_keypad_skips)
@@ -400,68 +410,4 @@ Test(opcodes, null_chip8_cycle_is_safe)
 {
     chip8_cycle(NULL);
     cr_assert(true);
-}
-
-Test(integration, rom_7_beep_sos_and_manual_mode)
-{
-    Chip8 c;
-
-    chip8_init(&c);
-    cr_assert(chip8_load_rom(&c, "roms/test/7-beep.ch8"));
-
-    // Run 30 frames with no key pressed: SOS must trigger sound_timer > 0 and 0
-    int beep_frames = 0;
-    int silent_frames = 0;
-    for (int f = 0; f < 30; f++) {
-        for (int i = 0; i < CHIP8_CYCLES_PER_FRAME; i++) {
-            chip8_cycle(&c);
-            if (c.draw_flag) {
-                c.draw_flag = false;
-                break;
-            }
-        }
-        if (c.sound_timer > 0)
-            beep_frames++;
-        else
-            silent_frames++;
-        if (c.delay_timer > 0)
-            c.delay_timer--;
-        if (c.sound_timer > 0)
-            c.sound_timer--;
-    }
-    cr_assert_gt(beep_frames, 0);
-    cr_assert_gt(silent_frames, 0);
-
-    // Switch to manual mode with key 0xB: beep while held, silence on release
-    c.keypad[0xB] = 1;
-    for (int f = 0; f < 10; f++) {
-        for (int i = 0; i < CHIP8_CYCLES_PER_FRAME; i++) {
-            chip8_cycle(&c);
-            if (c.draw_flag) {
-                c.draw_flag = false;
-                break;
-            }
-        }
-        if (c.delay_timer > 0)
-            c.delay_timer--;
-        if (c.sound_timer > 0)
-            c.sound_timer--;
-    }
-    cr_assert_gt(c.sound_timer, 0);
-
-    c.keypad[0xB] = 0;
-    for (int f = 0; f < 5; f++) {
-        for (int i = 0; i < CHIP8_CYCLES_PER_FRAME; i++) {
-            chip8_cycle(&c);
-            if (c.draw_flag) {
-                c.draw_flag = false;
-                break;
-            }
-        }
-        if (c.delay_timer > 0)
-            c.delay_timer--;
-        if (c.sound_timer > 0)
-            c.sound_timer--;
-    }
-    cr_assert_eq(c.sound_timer, 0);
 }

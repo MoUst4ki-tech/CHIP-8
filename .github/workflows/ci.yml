@@ -14,10 +14,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install dependencies (SDL2 & Criterion)
+      - name: Install dependencies (SDL2, Criterion & gcovr)
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsdl2-dev libcriterion-dev
+          sudo apt-get install -y libsdl2-dev libcriterion-dev gcovr
 
       - name: Build project
         run: make re

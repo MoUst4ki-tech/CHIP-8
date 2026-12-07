@@ -1,60 +1,5 @@
 #include "chip8.h"
 
-static const uint8_t fontset[CHIP8_FONTSET_SIZE] = {
-    0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
-    0x20, 0x60, 0x20, 0x20, 0x70, // 1
-    0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
-    0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
-    0x90, 0x90, 0xF0, 0x10, 0x10, // 4
-    0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
-    0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
-    0xF0, 0x10, 0x20, 0x40, 0x40, // 7
-    0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
-    0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
-    0xF0, 0x90, 0xF0, 0x90, 0x90, // A
-    0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
-    0xF0, 0x80, 0x80, 0x80, 0xF0, // C
-    0xE0, 0x90, 0x90, 0x90, 0xE0, // D
-    0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
-    0xF0, 0x80, 0xF0, 0x80, 0x80  // F
-};
-
-void chip8_init(Chip8 *chip8)
-{
-    if (chip8 == NULL)
-        return;
-    memset(chip8, 0, sizeof(Chip8));
-    chip8->pc = CHIP8_ROM_START_ADDR;
-    chip8->waiting_key = -1;
-    memcpy(&chip8->memory[CHIP8_FONTSET_ADDR], fontset, sizeof(fontset));
-}
-
-bool chip8_load_rom(Chip8 *chip8, const char *filename)
-{
-    if (chip8 == NULL || filename == NULL)
-        return false;
-
-    FILE *f = fopen(filename, "rb");
-    if (f == NULL)
-        return false;
-
-    fseek(f, 0, SEEK_END);
-    long size = ftell(f);
-    rewind(f);
-
-    if (size <= 0 || size > (CHIP8_MEMORY_SIZE - CHIP8_ROM_START_ADDR)) {
-        fclose(f);
-        return false;
-    }
-
-    if (fread(&chip8->memory[CHIP8_ROM_START_ADDR], 1, (size_t)size, f) != (size_t)size) {
-        fclose(f);
-        return false;
-    }
-    fclose(f);
-    return true;
-}
-
 void chip8_cycle(Chip8 *chip8)
 {
     if (chip8 == NULL || chip8->pc + 1 >= CHIP8_MEMORY_SIZE)
@@ -222,7 +167,7 @@ void chip8_cycle(Chip8 *chip8)
         case 0xC000:
             chip8->V[X] = (rand() % 256) & NN;
             break;
-        case 0xF000:
+        default:
             switch (NN) {
                 case 0x1E:
                     chip8->I += chip8->V[X];
@@ -300,9 +245,6 @@ void chip8_cycle(Chip8 *chip8)
                         break;
                 }
             }
-            break;
-        default:
-            printf("Opcode inconnu : 0x%04X\n", opcode);
             break;
     }
 }

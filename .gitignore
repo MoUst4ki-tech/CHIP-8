@@ -1,7 +1,12 @@
 # Build artifacts
+.o/
 *.o
+*.gcda
+*.gcno
+*.gcov
 /chip8
 /unit_tests
+/rom_tests
 
 # Editor / OS files
 *.swp

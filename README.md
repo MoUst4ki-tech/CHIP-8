@@ -25,10 +25,11 @@ make
 ```
 
 Commandes `Makefile` disponibles :
-- `make` : compile l'émulateur (`./chip8`)
-- `make clean` : supprime les fichiers `.o`
-- `make fclean` : supprime les `.o` et l'exécutable
-- `make tests run` : lance des tests unitaires sur le projet
+- `make` : compile l'émulateur (`./chip8`, fichiers objets générés dans `.o/`)
+- `make clean` : supprime le dossier `.o/` et les fichiers de couverture
+- `make fclean` : supprime le dossier `.o/`, les fichiers de couverture et les exécutables
+- `make test` (ou `make tests` / `make tests_run`) : lance tous les tests unitaires, CLI et ROMs de test, et affiche la couverture `gcovr`
+- `make test_roms` : teste automatiquement les 7 ROMs de `roms/test/` et tous leurs sous-cas (`1-chip8-logo`, `2-ibm-logo`, `3-corax+` 25 opcodes, `4-flags` 47 cas, `5-quirks` 6 quirks CHIP-8, `6-keypad` modes `EX9E`/`EXA1`/`FX0A` sur les 16 touches, `7-beep` SOS et manuel)
 - `make re` : recompile entièrement le projet
 
 ---
@@ -43,6 +44,7 @@ Lance une ROM CHIP-8 (`.ch8`) en passant son chemin en argument :
 
 Exemples avec les ROMs de test incluses (provenant de [Timendus/chip8-test-suite](https://github.com/Timendus/chip8-test-suite/releases)) :
 ```bash
+make test_roms              # vérifie automatiquement les 7 ROMs de roms/test/
 ./chip8 roms/test/3-corax+.ch8
 ./chip8 roms/test/5-quirks.ch8
 ./chip8 roms/test/7-beep.ch8

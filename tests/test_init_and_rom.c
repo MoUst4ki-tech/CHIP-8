@@ -3,6 +3,18 @@
 #include <unistd.h>
 #include "chip8.h"
 
+extern size_t __real_fread(void *ptr, size_t size, size_t nmemb, FILE *stream);
+static bool fail_next_fread = false;
+
+size_t __wrap_fread(void *ptr, size_t size, size_t nmemb, FILE *stream)
+{
+    if (fail_next_fread) {
+        fail_next_fread = false;
+        return 0;
+    }
+    return __real_fread(ptr, size, nmemb, stream);
+}
+
 Test(chip8_init, initializes_state_and_fontset)
 {
     Chip8 chip8;
@@ -136,4 +148,13 @@ Test(chip8_load_rom, oversized_rom_returns_false)
     unlink(path);
 
     cr_assert_not(loaded);
+}
+
+Test(chip8_load_rom, fread_short_read_returns_false)
+{
+    Chip8 chip8;
+
+    chip8_init(&chip8);
+    fail_next_fread = true;
+    cr_assert_not(chip8_load_rom(&chip8, "roms/test/1-chip8-logo.ch8"));
 }
