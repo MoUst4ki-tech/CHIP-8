@@ -3,8 +3,10 @@
 int main(int argc, char **argv)
 {
     srand(time(NULL));
+    if (argc == 3 && strcmp(argv[1], "-d") == 0)
+        return chip8_decompile(argv[2]) ? 0 : EXIT_VALUE;
     if (argc != 2) {
-        fprintf(stderr, "Usage: %s <rom.ch8>\n", argv[0]);
+        fprintf(stderr, "Usage: %s [-d] <rom.ch8>\n", argv[0]);
         return EXIT_VALUE;
     }
 

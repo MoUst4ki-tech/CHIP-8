@@ -74,3 +74,31 @@ Test(cli, valid_rom_runs_without_crashing)
     // timeout returns 124 when the emulator stays alive normally
     cr_assert_eq(code, 124);
 }
+
+Test(cli, decompile_valid_rom_returns_0)
+{
+    int code = run_cmd_exit_code("./chip8 -d roms/test/2-ibm-logo.ch8 >/dev/null 2>&1");
+
+    cr_assert_eq(code, 0);
+}
+
+Test(cli, decompile_nonexistent_rom_returns_84)
+{
+    int code = run_cmd_exit_code("./chip8 -d roms/no_such_rom.ch8 >/dev/null 2>&1");
+
+    cr_assert_eq(code, EXIT_VALUE);
+}
+
+Test(cli, decompile_directory_returns_84)
+{
+    int code = run_cmd_exit_code("./chip8 -d roms >/dev/null 2>&1");
+
+    cr_assert_eq(code, EXIT_VALUE);
+}
+
+Test(cli, unknown_flag_returns_84)
+{
+    int code = run_cmd_exit_code("./chip8 -x roms/test/2-ibm-logo.ch8 >/dev/null 2>&1");
+
+    cr_assert_eq(code, EXIT_VALUE);
+}

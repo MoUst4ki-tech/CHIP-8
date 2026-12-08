@@ -6,7 +6,8 @@ TEST_FLAGS  = -lcriterion --coverage -Wl,--wrap=fread
 
 CORE_SRC    = src/chip8/chip8_init.c \
               src/chip8/chip8_load_rom.c \
-              src/chip8/chip8_cycle.c
+              src/chip8/chip8_cycle.c \
+              src/main/decompiler/decompiler.c
 
 SRC         = src/main/main.c \
               src/main/audio_callback.c \
@@ -15,6 +16,7 @@ SRC         = src/main/main.c \
 
 TEST_SRC        = tests/test_init_and_rom.c \
                   tests/test_opcodes.c \
+                  tests/test_decompiler.c \
                   tests/test_cli.c \
                   tests/test_roms.c
 

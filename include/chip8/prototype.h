@@ -9,5 +9,6 @@ void chip8_cycle(Chip8 *chip8);
 
 void audio_callback(void *userdata, Uint8 *stream, int len);
 int map_key(SDL_Scancode scancode);
+bool chip8_decompile(const char *filename);
 
 #endif

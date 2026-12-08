@@ -42,6 +42,14 @@ Lance une ROM CHIP-8 (`.ch8`) en passant son chemin en argument :
 ./chip8 roms/jeu/Tetris.ch8
 ```
 
+### Décompilateur (`-d`)
+
+Affiche le pseudo-code d'une ROM CHIP-8 avec séparation automatique du code et des données/sprites (analyse du flot d'exécution, labels `sub_XXX:` / `loc_XXX:`, rendu visuel 8 bits des sprites) :
+
+```bash
+./chip8 -d roms/test/2-ibm-logo.ch8
+```
+
 Exemples avec les ROMs de test incluses (provenant de [Timendus/chip8-test-suite](https://github.com/Timendus/chip8-test-suite/releases)) :
 ```bash
 make test_roms              # vérifie automatiquement les 7 ROMs de roms/test/
