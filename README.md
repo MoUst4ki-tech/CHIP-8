@@ -42,6 +42,24 @@ Lance une ROM CHIP-8 (`.ch8`) en passant son chemin en argument :
 ./chip8 roms/jeu/Tetris.ch8
 ```
 
+### Interface graphique (`--gui`)
+
+Lance **CHIP-8 Studio** (sélecteur de ROMs, écran CHIP-8, clavier virtuel cliquable, panneau de contrôle Play/Pause/Step/Reset/Vitesse/Son/5 thèmes, registres CPU `V0`–`VF`, `PC`, `I`, `SP`, timers, pile d'appels et désassembleur temps réel — 100 % SDL2 pur, sans dépendance supplémentaire)(interface graphique faite ai car la big flemme sa mere) :
+
+```bash
+./chip8 --gui                        # ouvre le sélecteur de ROMs
+./chip8 --gui roms/jeu/Tetris.ch8    # ouvre directement une ROM dans le studio
+```
+
+Raccourcis clavier en mode `--gui` :
+- `Espace` : Play / Pause
+- `N` ou `F5` : Pas-à-pas (`Step`, 1 instruction)
+- `Retour arrière` ou `F2` : Reset de la ROM
+- `T` : Changer de thème (`Classic`, `Amber`, `Matrix`, `GameBoy`, `Cyber`)
+- `M` : Couper / activer le son
+- `+` / `-` (ou flèches `Haut` / `Bas`) : Ajuster la vitesse d'exécution
+- `Échap` : Quitter
+
 ### Décompilateur (`-d`)
 
 Affiche le pseudo-code d'une ROM CHIP-8 avec séparation automatique du code et des données/sprites (analyse du flot d'exécution, labels `sub_XXX:` / `loc_XXX:`, rendu visuel 8 bits des sprites) :

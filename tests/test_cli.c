@@ -102,3 +102,33 @@ Test(cli, unknown_flag_returns_84)
 
     cr_assert_eq(code, EXIT_VALUE);
 }
+
+Test(cli, gui_no_rom_runs_without_crashing)
+{
+    int code = run_cmd_exit_code(
+        "SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 0.2s "
+        "./chip8 --gui >/dev/null 2>&1"
+    );
+
+    cr_assert_eq(code, 124);
+}
+
+Test(cli, gui_with_valid_rom_runs_without_crashing)
+{
+    int code = run_cmd_exit_code(
+        "SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 0.2s "
+        "./chip8 --gui roms/test/2-ibm-logo.ch8 >/dev/null 2>&1"
+    );
+
+    cr_assert_eq(code, 124);
+}
+
+Test(cli, gui_with_nonexistent_rom_returns_84)
+{
+    int code = run_cmd_exit_code(
+        "SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "
+        "./chip8 --gui roms/no_such_rom.ch8 >/dev/null 2>&1"
+    );
+
+    cr_assert_eq(code, EXIT_VALUE);
+}
